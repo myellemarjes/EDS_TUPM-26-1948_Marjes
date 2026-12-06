@@ -1,0 +1,361 @@
+
+{% extends 'base.html' %}
+
+{% block title %}Animations | AIP-03{% endblock %}
+
+{% block extra_head %}
+<script src="https://cdn.jsdelivr.net/npm/chart.js"></script>
+<style>
+    .animation-controls {
+        display: flex;
+        flex-wrap: wrap;
+        gap: 10px;
+        margin-top: 15px;
+    }
+
+    .animation-controls button {
+        padding: 10px 18px;
+        border: none;
+        border-radius: 6px;
+        cursor: pointer;
+        font-weight: bold;
+    }
+
+    .play-button {
+        background: #263b70;
+        color: white;
+    }
+
+    .pause-button {
+        background: #e59b45;
+        color: white;
+    }
+
+    .restart-button {
+        background: #e3e8f0;
+        color: #263247;
+    }
+
+    .animation-status {
+        margin-top: 12px;
+        color: #718096;
+    }
+
+    .animation-chart {
+        position: relative;
+        width: 100%;
+        min-height: 280px;
+    }
+</style>
+{% endblock %}
+
+{% block content %}
+
+<section class="card">
+    <p class="muted">AIP-03 · INTERACTIVE VISUALIZATION</p>
+    <h1 class="page-title">Confidence Calibration Animations</h1>
+    <p>
+        These animations progressively reveal the model's evaluation
+        results using the actual test predictions from the UCI
+        Student Performance dataset.
+    </p>
+    <p class="muted">
+        Model: Logistic Regression · Test records: {{ metrics.total_records }}
+    </p>
+</section>
+
+<section class="card">
+    <h2>Animation 1: Confidence Calibration</h2>
+
+    <p>
+        This animation reveals each confidence interval one at a time.
+        It compares the model's average confidence with its observed
+        prediction accuracy.
+    </p>
+
+    <div class="animation-chart">
+        <canvas id="calibrationAnimation"></canvas>
+    </div>
+
+    <div class="animation-controls">
+        <button class="play-button" id="playCalibration">Play</button>
+        <button class="pause-button" id="pauseCalibration">Pause</button>
+        <button class="restart-button" id="restartCalibration">Restart</button>
+    </div>
+
+    <p class="animation-status" id="calibrationStatus">
+        Ready to play.
+    </p>
+</section>
+
+<section class="card">
+    <h2>Animation 2: Sex-Group Comparison</h2>
+
+    <p>
+        This animation gradually reveals the average confidence and
+        accuracy of test predictions grouped by sex.
+        These are evaluation groups, not separate models or causal categories.
+    </p>
+
+    <div class="animation-chart">
+        <canvas id="groupAnimation"></canvas>
+    </div>
+
+    <div class="animation-controls">
+        <button class="play-button" id="playGroups">Play</button>
+        <button class="pause-button" id="pauseGroups">Pause</button>
+        <button class="restart-button" id="restartGroups">Restart</button>
+    </div>
+
+    <p class="animation-status" id="groupStatus">
+        Ready to play.
+    </p>
+</section>
+
+<section class="card">
+    <h2>Downloadable HTML Animation Exports</h2>
+    <p><a href="{{ url_for('protected_animation_output', filename='01_confidence_calibration.html') }}" target="_blank" rel="noopener">Open Animation 1 (standalone HTML)</a></p>
+    <p><a href="{{ url_for('protected_animation_output', filename='02_group_comparison.html') }}" target="_blank" rel="noopener">Open Animation 2 (standalone HTML)</a></p>
+</section>
+
+<section class="card">
+    <h2>How to interpret the animations</h2>
+
+    <p>
+        <strong>Confidence Calibration:</strong>
+        A well-calibrated model has observed accuracy close to its
+        average confidence in each interval.
+    </p>
+
+    <p>
+        <strong>Sex-Group Comparison:</strong>
+        Differences between average confidence and accuracy may
+        indicate that the model is more or less confident than
+        its actual performance justifies.
+    </p>
+</section>
+
+{% endblock %}
+
+{% block scripts %}
+<script>
+const bins = {{ metrics.bins | tojson }};
+const groups = {{ group_results | tojson }};
+
+// ANIMATION 1: CONFIDENCE CALIBRATION
+
+const calibrationLabels = bins.map(
+    item => `${item.lower.toFixed(1)}–${item.upper.toFixed(1)}`
+);
+
+const calibrationChart = new Chart(
+    document.getElementById('calibrationAnimation'),
+    {
+        type: 'line',
+        data: {
+            labels: calibrationLabels,
+            datasets: [
+                {
+                    label: 'Average Confidence',
+                    data: bins.map(() => null),
+                    borderWidth: 3,
+                    tension: 0.2
+                },
+                {
+                    label: 'Observed Accuracy',
+                    data: bins.map(() => null),
+                    borderWidth: 3,
+                    tension: 0.2
+                }
+            ]
+        },
+        options: {
+            responsive: true,
+            animation: false,
+            scales: {
+                y: {
+                    min: 0,
+                    max: 1,
+                    title: {
+                        display: true,
+                        text: 'Score'
+                    }
+                },
+                x: {
+                    title: {
+                        display: true,
+                        text: 'Confidence Interval'
+                    }
+                }
+            }
+        }
+    }
+);
+
+let calibrationStep = 0;
+let calibrationTimer = null;
+
+function updateCalibration() {
+    calibrationChart.data.datasets[0].data =
+        bins.map((item, index) =>
+            index < calibrationStep ? item.confidence : null
+        );
+
+    calibrationChart.data.datasets[1].data =
+        bins.map((item, index) =>
+            index < calibrationStep ? item.accuracy : null
+        );
+
+    calibrationChart.update('none');
+
+    document.getElementById('calibrationStatus').textContent =
+        `Revealed ${calibrationStep} of ${bins.length} confidence intervals.`;
+}
+
+function playCalibration() {
+    if (calibrationTimer !== null) return;
+
+    if (calibrationStep >= bins.length) {
+        calibrationStep = 0;
+        updateCalibration();
+    }
+
+    calibrationTimer = setInterval(() => {
+        calibrationStep++;
+        updateCalibration();
+
+        if (calibrationStep >= bins.length) {
+            clearInterval(calibrationTimer);
+            calibrationTimer = null;
+            document.getElementById('calibrationStatus').textContent =
+                'Animation completed.';
+        }
+    }, 900);
+}
+
+function pauseCalibration() {
+    if (calibrationTimer !== null) {
+        clearInterval(calibrationTimer);
+        calibrationTimer = null;
+        document.getElementById('calibrationStatus').textContent =
+            'Animation paused.';
+    }
+}
+
+function restartCalibration() {
+    pauseCalibration();
+    calibrationStep = 0;
+    updateCalibration();
+    document.getElementById('calibrationStatus').textContent =
+        'Animation restarted.';
+}
+
+document.getElementById('playCalibration').onclick = playCalibration;
+document.getElementById('pauseCalibration').onclick = pauseCalibration;
+document.getElementById('restartCalibration').onclick = restartCalibration;
+
+
+// ANIMATION 2: PREDICTED GROUP COMPARISON
+
+const groupChart = new Chart(
+    document.getElementById('groupAnimation'),
+    {
+        type: 'bar',
+        data: {
+            labels: groups.map(item => item.name),
+            datasets: [
+                {
+                    label: 'Average Confidence',
+                    data: groups.map(() => 0),
+                    borderWidth: 1
+                },
+                {
+                    label: 'Accuracy',
+                    data: groups.map(() => 0),
+                    borderWidth: 1
+                }
+            ]
+        },
+        options: {
+            responsive: true,
+            animation: false,
+            scales: {
+                y: {
+                    min: 0,
+                    max: 1,
+                    title: {
+                        display: true,
+                        text: 'Score'
+                    }
+                }
+            }
+        }
+    }
+);
+
+let groupStep = 0;
+let groupTimer = null;
+
+function updateGroups() {
+    groupChart.data.datasets[0].data =
+        groups.map((item, index) =>
+            index < groupStep ? item.average_confidence : 0
+        );
+
+    groupChart.data.datasets[1].data =
+        groups.map((item, index) =>
+            index < groupStep ? item.accuracy : 0
+        );
+
+    groupChart.update('none');
+
+    document.getElementById('groupStatus').textContent =
+        `Revealed ${groupStep} of ${groups.length} sex groups.`;
+}
+
+function playGroups() {
+    if (groupTimer !== null) return;
+
+    if (groupStep >= groups.length) {
+        groupStep = 0;
+        updateGroups();
+    }
+
+    groupTimer = setInterval(() => {
+        groupStep++;
+        updateGroups();
+
+        if (groupStep >= groups.length) {
+            clearInterval(groupTimer);
+            groupTimer = null;
+            document.getElementById('groupStatus').textContent =
+                'Animation completed.';
+        }
+    }, 1200);
+}
+
+function pauseGroups() {
+    if (groupTimer !== null) {
+        clearInterval(groupTimer);
+        groupTimer = null;
+        document.getElementById('groupStatus').textContent =
+            'Animation paused.';
+    }
+}
+
+function restartGroups() {
+    pauseGroups();
+    groupStep = 0;
+    updateGroups();
+    document.getElementById('groupStatus').textContent =
+        'Animation restarted.';
+}
+
+document.getElementById('playGroups').onclick = playGroups;
+document.getElementById('pauseGroups').onclick = pauseGroups;
+document.getElementById('restartGroups').onclick = restartGroups;
+
+updateCalibration();
+updateGroups();
+</script>
+{% endblock %}

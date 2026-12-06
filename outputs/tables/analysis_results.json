@@ -1,0 +1,200 @@
+{
+  "load": {
+    "source_file": "student-por.csv",
+    "source_rows": 649,
+    "source_columns": 33,
+    "missing_values_before": 0,
+    "duplicate_rows_before": 0
+  },
+  "filter": {
+    "column": "school",
+    "operator": "==",
+    "value": "GP",
+    "status": "PROPOSED \u2014 instructor approval required",
+    "rows_before": 649,
+    "rows_after": 423,
+    "rows_excluded": 226
+  },
+  "cleaning": {
+    "rows_before_cleaning": 423,
+    "exact_duplicates_removed": 0,
+    "numeric_conversion_failures": {
+      "age": 0,
+      "studytime": 0,
+      "absences": 0,
+      "G1": 0,
+      "G2": 0,
+      "G3": 0
+    },
+    "missing_numeric_cells_before_exclusion": 0,
+    "invalid_grade_rows_flagged": 0,
+    "rows_after_cleaning": 423,
+    "rows_excluded_during_cleaning": 0,
+    "missing_values_after_cleaning": 0,
+    "cleaning_note": "Predictor missing values, if present, are imputed in the training pipeline; rows missing target/group/core numeric analysis fields are excluded."
+  },
+  "statistics": {
+    "age": {
+      "count": 423,
+      "mean": 16.666666666666668,
+      "median": 17.0,
+      "std_sample": 1.2448947879942929,
+      "variance_sample": 1.5497630331753554,
+      "min": 15.0,
+      "max": 22.0,
+      "range": 7.0,
+      "q1": 16.0,
+      "q3": 18.0,
+      "iqr": 2.0,
+      "skewness": 0.55616456023931,
+      "outlier_count_iqr": 1,
+      "outlier_lower_bound": 13.0,
+      "outlier_upper_bound": 21.0
+    },
+    "studytime": {
+      "count": 423,
+      "mean": 2.0141843971631204,
+      "median": 2.0,
+      "std_sample": 0.8402139391532633,
+      "variance_sample": 0.7059594635474437,
+      "min": 1.0,
+      "max": 4.0,
+      "range": 3.0,
+      "q1": 1.0,
+      "q3": 2.0,
+      "iqr": 1.0,
+      "skewness": 0.6234590407334916,
+      "outlier_count_iqr": 27,
+      "outlier_lower_bound": -0.5,
+      "outlier_upper_bound": 3.5
+    },
+    "absences": {
+      "count": 423,
+      "mean": 4.215130023640662,
+      "median": 2.0,
+      "std_sample": 5.191914778839452,
+      "variance_sample": 26.955979070731516,
+      "min": 0.0,
+      "max": 32.0,
+      "range": 32.0,
+      "q1": 0.0,
+      "q3": 6.0,
+      "iqr": 6.0,
+      "skewness": 1.8861066530539254,
+      "outlier_count_iqr": 21,
+      "outlier_lower_bound": -9.0,
+      "outlier_upper_bound": 15.0
+    },
+    "G3": {
+      "count": 423,
+      "mean": 12.576832151300236,
+      "median": 13.0,
+      "std_sample": 2.6256359893437824,
+      "variance_sample": 6.893964348537303,
+      "min": 0.0,
+      "max": 19.0,
+      "range": 19.0,
+      "q1": 11.0,
+      "q3": 14.0,
+      "iqr": 3.0,
+      "skewness": -0.3361567498781519,
+      "outlier_count_iqr": 6,
+      "outlier_lower_bound": 6.5,
+      "outlier_upper_bound": 18.5
+    }
+  },
+  "correlations": {
+    "method": "Pearson correlation",
+    "matrix": {
+      "age": {
+        "age": 1.0,
+        "studytime": 0.0045,
+        "absences": 0.19,
+        "G3": -0.0186
+      },
+      "studytime": {
+        "age": 0.0045,
+        "studytime": 1.0,
+        "absences": -0.1707,
+        "G3": 0.2573
+      },
+      "absences": {
+        "age": 0.19,
+        "studytime": -0.1707,
+        "absences": 1.0,
+        "G3": -0.2024
+      },
+      "G3": {
+        "age": -0.0186,
+        "studytime": 0.2573,
+        "absences": -0.2024,
+        "G3": 1.0
+      }
+    }
+  },
+  "model": {
+    "train_records": 317,
+    "test_records": 106,
+    "accuracy": 0.9150943396226415,
+    "brier_score": 0.0709813115959667,
+    "positive_class": "Pass (G3 >= 10)",
+    "threshold": 0.5,
+    "random_state": 42
+  },
+  "calibration": {
+    "ece": 0.04240157856858668,
+    "mce": 0.7203707596482777,
+    "brier": 0.0709813115959667,
+    "accuracy": 0.9150943396226415,
+    "average_confidence": 0.9527577704507378,
+    "total_records": 106,
+    "bins": [
+      {
+        "lower": 0.5,
+        "upper": 0.6,
+        "confidence": 0.5497756339508032,
+        "accuracy": 0.6,
+        "count": 5,
+        "error": 0.05022436604919678
+      },
+      {
+        "lower": 0.7,
+        "upper": 0.8,
+        "confidence": 0.7203707596482777,
+        "accuracy": 0.0,
+        "count": 1,
+        "error": 0.7203707596482777
+      },
+      {
+        "lower": 0.8,
+        "upper": 0.9,
+        "confidence": 0.8528393918055853,
+        "accuracy": 0.7777777777777778,
+        "count": 9,
+        "error": 0.07506161402780753
+      },
+      {
+        "lower": 0.9,
+        "upper": 1.0,
+        "confidence": 0.9873353869464359,
+        "accuracy": 0.9560439560439561,
+        "count": 91,
+        "error": 0.03129143090247977
+      }
+    ],
+    "group_results": [
+      {
+        "name": "F",
+        "count": 59,
+        "average_confidence": 0.9783542175225666,
+        "accuracy": 0.9152542372881356
+      },
+      {
+        "name": "M",
+        "count": 47,
+        "average_confidence": 0.9206260602967401,
+        "accuracy": 0.9148936170212766
+      }
+    ]
+  }
+}

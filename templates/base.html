@@ -1,0 +1,75 @@
+
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>{% block title %}AIP-03 | Confidence Calibration{% endblock %}</title>
+    <link rel="stylesheet"
+          href="{{ url_for('static', filename='css/style.css') }}">
+    {% block extra_head %}{% endblock %}
+</head>
+<body>
+
+<header class="site-header">
+    <div class="brand">
+        <div class="brand-mark">AIP</div>
+        <div>
+            <h1>Confidence Calibration</h1>
+            <p>AI Model Performance Analytics · Pillar 8</p>
+        </div>
+    </div>
+</header>
+
+<nav class="navbar">
+    <div class="nav-inner">
+        <a href="{{ url_for('home') }}">Home</a>
+
+        {% if current_user.is_authenticated %}
+            <a href="{{ url_for('dashboard') }}">Dashboard</a>
+            <a href="{{ url_for('analysis') }}">Analysis</a>
+            <a href="{{ url_for('dataset') }}">Dataset</a>
+            <a href="{{ url_for('animations') }}">Animations</a>
+            <a href="{{ url_for('about') }}">About</a>
+            <a href="{{ url_for('profile') }}">Profile</a>
+
+            <form action="{{ url_for('logout') }}"
+                  method="POST" class="nav-logout">
+                <input type="hidden" name="csrf_token"
+                       value="{{ csrf_token() }}">
+                <button type="submit">Sign out</button>
+            </form>
+        {% else %}
+            <a href="{{ url_for('about') }}">About</a>
+            <a href="{{ url_for('login') }}">Sign in</a>
+            <a class="nav-register"
+               href="{{ url_for('register') }}">Create account</a>
+        {% endif %}
+    </div>
+</nav>
+
+<main class="main-container">
+
+    {% with messages = get_flashed_messages(with_categories=true) %}
+        {% if messages %}
+            {% for category, message in messages %}
+                <div class="flash-message {{ category }}">
+                    {{ message }}
+                </div>
+            {% endfor %}
+        {% endif %}
+    {% endwith %}
+
+    {% block content %}{% endblock %}
+
+</main>
+
+<footer class="site-footer">
+    <p>AIP-03 · Confidence Calibration</p>
+    <p>Academic Data Analytics Project</p>
+</footer>
+
+{% block scripts %}{% endblock %}
+
+</body>
+</html>

@@ -1,0 +1,19 @@
+{% extends 'base.html' %}
+{% block title %}About and Methodology | AIP-03{% endblock %}
+{% block content %}
+<section class="card">
+  <p class="muted">ABOUT THE PROJECT</p><h1 class="page-title">AIP-03: Confidence Calibration</h1>
+  <p>This application evaluates whether a binary classifier's confidence estimates correspond to its observed prediction correctness. The project is an educational demonstration of model evaluation, not a student assessment or decision-support tool.</p>
+  <h2>Dataset and provenance</h2>
+  <p>The application uses the Portuguese-language Student Performance dataset from the UCI Machine Learning Repository. The file contains 649 records and 33 columns before the proposed subset is applied. The final grade G3 ranges from 0 to 20; the binary target is Pass when G3 is at least 10.</p>
+  <p>Dataset reference: <a href="https://archive.ics.uci.edu/dataset/320/student+performance" rel="noopener" target="_blank">UCI Student Performance dataset</a>. Check the current provider terms and license before redistributing the source data.</p>
+  <h2>Unique filter status</h2>
+  <p>The current pipeline proposes <strong>school = GP</strong> as a distinct school-level subset (423 of the 649 source records in the current file). This is marked <strong>pending instructor approval</strong>. It must not be described as approved until the instructor confirms it. The pipeline configuration is in <code>analysis/pipeline.py</code>.</p>
+  <h2>Processing and model</h2>
+  <ol><li>Load the original semicolon-delimited CSV and validate required columns.</li><li>Apply the proposed school filter.</li><li>Remove exact duplicate rows, convert numeric fields, flag invalid grade values, and exclude rows missing required analysis fields.</li><li>Create the pass/fail target using G3 ≥ 10. Exclude G1, G2, and G3 from predictors to prevent target leakage.</li><li>Use a stratified 75/25 train/test split (random state 42) and Logistic Regression with numeric scaling, categorical one-hot encoding, and imputation pipelines.</li><li>Compute descriptive statistics, IQR outlier flags, Pearson correlations, accuracy, Brier score, ECE, and MCE.</li><li>Generate three static figures and two controlled data animations from the same filtered dataset and evaluation outputs.</li></ol>
+  <h2>Calibration metrics</h2>
+  <ul><li><strong>ECE:</strong> sample-weighted average absolute difference between top-class confidence and observed correctness across equal-width bins.</li><li><strong>MCE:</strong> largest absolute calibration gap among non-empty bins.</li><li><strong>Brier score:</strong> mean squared error using positive-class (pass) probabilities.</li></ul>
+  <h2>Limitations</h2>
+  <p>The dataset is historical and concerns Portuguese students; it does not represent all students or establish causal relationships. The current school filter is pending approval. Calibration estimates depend on the test sample and binning choices. IQR outliers are flagged rather than automatically removed. Group comparisons are descriptive and do not establish fairness or causality.</p>
+</section>
+{% endblock %}

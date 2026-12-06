@@ -1,0 +1,66 @@
+
+{% extends 'base.html' %}
+
+{% block title %}My Profile | AIP-03{% endblock %}
+
+{% block content %}
+<section class="card" style="max-width: 650px; margin: auto;">
+    <p class="muted">ACCOUNT SETTINGS</p>
+    <h1 class="page-title">My Profile</h1>
+
+    <div style="text-align: center; margin: 25px 0;">
+        {% if current_user.image_filename %}
+            <img
+                src="{{ url_for('static', filename='uploads/' + current_user.image_filename) }}"
+                alt="Profile picture"
+                style="width: 120px; height: 120px; border-radius: 50%; object-fit: cover;"
+            >
+        {% else %}
+            <div style="
+                width: 120px;
+                height: 120px;
+                margin: auto;
+                border-radius: 50%;
+                background: #e3e8f0;
+                display: grid;
+                place-items: center;
+                font-size: 38px;
+                color: #263b70;
+                font-weight: bold;
+            ">
+                {{ (current_user.display_name or current_user.email)[0]|upper }}
+            </div>
+        {% endif %}
+    </div>
+
+    <p><strong>Name:</strong> {{ current_user.display_name or 'Not set' }}</p>
+    <p><strong>Email:</strong> {{ current_user.email }}</p>
+    <p><strong>Role:</strong> {{ current_user.role|capitalize }}</p>
+
+    <hr>
+
+    <h2>Update Profile</h2>
+
+    <form method="POST" enctype="multipart/form-data">
+        {{ form.hidden_tag() }}
+
+        <p>
+            {{ form.display_name.label }}
+            {{ form.display_name(placeholder="Enter your display name") }}
+            {% for error in form.display_name.errors %}
+                <small style="color: #c94c4c;">{{ error }}</small>
+            {% endfor %}
+        </p>
+
+        <p>
+            {{ form.picture.label }}
+            {{ form.picture() }}
+            {% for error in form.picture.errors %}
+                <small style="color: #c94c4c;">{{ error }}</small>
+            {% endfor %}
+        </p>
+
+        {{ form.submit(class="primary-button") }}
+    </form>
+</section>
+{% endblock %}

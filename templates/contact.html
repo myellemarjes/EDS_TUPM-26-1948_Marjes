@@ -1,0 +1,45 @@
+
+{% extends 'base.html' %}
+
+{% block title %}Project Information | AIP-03{% endblock %}
+
+{% block content %}
+<section class="card">
+    <p class="muted">PROJECT INFORMATION</p>
+    <h1 class="page-title">AIP-03 Confidence Calibration</h1>
+
+    <p>
+        This web application was developed as an academic project
+        under Pillar 8, Concept 3: Confidence Calibration.
+    </p>
+
+    <h2>Project Scope</h2>
+    <p>
+        The application demonstrates how an artificial intelligence
+        classification model can be evaluated using confidence
+        calibration metrics and visualizations.
+    </p>
+
+    <h2>Technology Used</h2>
+    <ul>
+        <li>Python</li>
+        <li>Flask web framework</li>
+        <li>SQLite database</li>
+        <li>NumPy and Pandas</li>
+        <li>Scikit-learn</li>
+        <li>Matplotlib</li>
+    </ul>
+
+    <h2>Dataset Source</h2>
+    <p>
+        UCI Machine Learning Repository —
+        Student Performance Dataset.
+    </p>
+    <p>
+        <a href="https://archive.ics.uci.edu/dataset/320/student+performance"
+           target="_blank" rel="noopener noreferrer">
+            Visit the official UCI dataset page
+        </a>
+    </p>
+</section>
+{% endblock %}

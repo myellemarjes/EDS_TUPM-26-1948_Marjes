@@ -1,0 +1,11 @@
+{% extends 'base.html' %}
+{% block title %}Signed Out | AIP-03{% endblock %}
+{% block content %}
+<section class="card auth-card logout-card" style="max-width:560px;margin:50px auto;text-align:center">
+  <div class="logout-check" aria-hidden="true">✓</div>
+  <p class="muted">AIP-03 · SESSION ENDED</p>
+  <h1 class="page-title">You are safely signed out.</h1>
+  <p>Your session has ended. Protected research pages will ask you to sign in again.</p>
+  <a class="primary-button" href="{{ url_for('login') }}">Return to Sign In</a>
+</section>
+{% endblock %}

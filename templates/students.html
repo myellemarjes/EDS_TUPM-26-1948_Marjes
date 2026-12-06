@@ -1,0 +1,29 @@
+{% extends 'base.html' %}
+{% block title %}Research Dashboard | AIP-03{% endblock %}
+{% block content %}
+<section class="card">
+  <p class="muted">AIP-03 · PILLAR 8, CONCEPT 3</p>
+  <h1 class="page-title">Confidence Calibration Dashboard</h1>
+  <p>Welcome, {{ current_user.display_name or current_user.email }}. Results are generated from the filtered UCI Student Performance dataset.</p>
+  <p><strong>Proposed unique filter:</strong> school = GP <span class="status-pending">Instructor approval pending</span></p>
+  <form method="POST" action="{{ url_for('refresh_analysis') }}"><input type="hidden" name="csrf_token" value="{{ csrf_token() }}"><button class="primary-button" type="submit">Run / Refresh Analysis</button></form>
+</section>
+{% if result %}
+<section class="card"><h2>Model Evaluation</h2><div class="metric-grid">
+  <div class="metric"><small>ECE</small><strong>{{ '%.4f'|format(result.metrics.ece) }}</strong></div>
+  <div class="metric"><small>MCE</small><strong>{{ '%.4f'|format(result.metrics.mce) }}</strong></div>
+  <div class="metric"><small>Brier Score</small><strong>{{ '%.4f'|format(result.metrics.brier) }}</strong></div>
+  <div class="metric"><small>Accuracy</small><strong>{{ '%.2f'|format(result.metrics.accuracy*100) }}%</strong></div>
+  <div class="metric"><small>Test Records</small><strong>{{ result.model.test_records }}</strong></div>
+</div></section>
+<section class="card"><h2>Dataset and Pipeline Summary</h2>
+  <p>Source records: {{ result.load.source_rows }} · Filtered records: {{ result.filter.rows_after }} · Cleaned records: {{ result.cleaning.rows_after_cleaning }}</p>
+  <p>Training records: {{ result.model.train_records }} · Test records: {{ result.model.test_records }}</p>
+  <p>Duplicates removed: {{ result.cleaning.exact_duplicates_removed }} · Missing values after cleaning: {{ result.cleaning.missing_values_after_cleaning }}</p>
+  <p>Filter: {{ result.filter.column }} {{ result.filter.operator }} {{ result.filter.value }} — {{ result.filter.status }}</p>
+  <a href="{{ url_for('dataset') }}">Explore cleaned data and statistics →</a>
+</section>
+<section class="card"><h2>Static Visualizations</h2><div class="image-grid">{% for file in result.graph_files %}<figure><img src="{{ url_for('protected_static_output',filename=file) }}" alt="{{ file }}"><figcaption>{{ file.replace('_',' ').replace('.png','') }}</figcaption></figure>{% endfor %}</div></section>
+<section class="card"><h2>Explore More</h2><a class="primary-button" href="{{ url_for('analysis') }}">Detailed Analysis</a> <a href="{{ url_for('animations') }}">Play data animations</a></section>
+{% else %}<section class="card"><p>Run the pipeline to generate dashboard results.</p></section>{% endif %}
+{% endblock %}
